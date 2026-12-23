@@ -127,10 +127,13 @@ return [
     ],
 
     'sort' => [
-        'title' => 'Sort by',
-        'year' => 'Release year',
-        'year_new' => 'Newest first',
-        'year_old' => 'Oldest first',
+        'title' => 'Sort',
+        'year_new' => 'Release year (newest first)',
+        'year_old' => 'Release year (oldest first)',
+        'added_new' => 'Added (newest first)',
+        'added_old' => 'Added (oldest first)',
+        'alpha' => 'English Name (A to Z)',
+        'alpha_reverse' => 'English Name (Z to A)',
     ],
 
     'item' => [

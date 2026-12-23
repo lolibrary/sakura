@@ -13,6 +13,7 @@
 // @import 'chosen/component-variables';
 // @import 'chosen/component-chosen';
 
+$select-arrow-color: $gray-500;
 @import '~tom-select/dist/scss/tom-select.bootstrap4';
 // Bootstrap-slider
 @import 'slider/bootstrap-slider';
@@ -28,8 +29,6 @@
 @import "component/items";
 @import "component/forms";
 @import "component/footer";
-
-$select-arrow-color: $gray-500;
 
 .navbar-laravel {
   background-color: #fff;
@@ -120,6 +119,20 @@ $select-arrow-color: $gray-500;
   &.input-active .ts-control,
   &.input-active .ts-control input {
     cursor: text;
+  }
+
+  &.single {
+    // Tom Select's unitless 0 makes the calc() above invalid, letting text run under the arrow
+    --ts-pr-clear-button: 0px;
+
+    .ts-dropdown-content {
+      max-height: none;
+    }
+
+    .option.selected {
+      background-color: $brand-primary;
+      color: $white;
+    }
   }
 }
 
