@@ -69,7 +69,7 @@ class SearchController extends Base
             });
         }
 
-        $query->orderBy(...(sorted($request->sort)));
+        $this->sort($request, $query);
 
         $query->where('status', Status::Published);
 
@@ -85,6 +85,24 @@ class SearchController extends Base
         });
 
         return $paginator;
+    }
+
+    /**
+     * Sort results, keeping items without a year last and the order of ties stable across pages.
+     *
+     * @param  Builder<Item>  $query
+     */
+    protected function sort(SearchRequest $request, Builder $query): void
+    {
+        [$column, $direction] = sorted($request->sort);
+
+        if ($column === 'year') {
+            $query->orderByRaw('year is null')->orderBy('year', $direction)->orderByDesc('created_at');
+        } else {
+            $query->orderBy($column, $direction);
+        }
+
+        $query->orderBy('id');
     }
 
     /**

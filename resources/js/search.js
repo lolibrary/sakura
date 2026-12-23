@@ -31,6 +31,8 @@ $(() => {
                 searchJs.filters.push(tom);
             });
 
+            $('#sort').on('change', () => searchJs.doSearch());
+
             $('button[name="action:search"]')
             .on('click', (evt) => {
                 searchJs.triggerSearch(evt);
@@ -92,7 +94,7 @@ $(() => {
         },
         doSearch: (includePage) => {
             let form = document.getElementById('search-form');
-            let form_values = searchJs.getFormValues();
+            let form_values = searchJs.getFormValues(includePage);
             searchJs.loader.css('display', 'block');
             searchJs.results.css('display', 'none');
             searchJs.error.css('display', 'none');
@@ -156,10 +158,10 @@ $(() => {
                 matcher.hide();
             }
         },
-        getFormValues: () => {
+        getFormValues: (includePage) => {
             let form_values = $('#search-form').serializeArray();
             let page = $('#search-page').val();
-            if (page && page > 1) {
+            if (includePage && page > 1) {
                 form_values.push({name: "page", value: page.toString()});
             }
             let exclude_matching = ['search'];
