@@ -16,6 +16,14 @@ $(() => {
                 searchJs.doSearch();
             });
             searchJs.filters = [];
+            searchJs.latestSearch = 0;
+            searchJs.shownQuery = window.location.search;
+            window.addEventListener('popstate', () => {
+                // Hash-only navigation also fires popstate
+                if (window.location.search !== searchJs.shownQuery) {
+                    window.location.replace(window.location.href);
+                }
+            });
 
             let selectSettings = {
                 closeAfterSelect: true, 
@@ -30,6 +38,20 @@ $(() => {
                 });
                 searchJs.filters.push(tom);
             });
+
+            const sortSelect = document.getElementById('sort');
+            if (sortSelect) {
+                const renderSort = ({ text }, escape) =>
+                    `<div>${escape(text).replace(/\(.*\)/, '<span class="d-inline-block">$&</span>')}</div>`;
+                const sort = new TomSelect(sortSelect, {
+                    ...selectSettings,
+                    plugins: [],
+                    controlInput: null,
+                    onDelete: () => false,
+                    render: { item: renderSort, option: renderSort },
+                });
+                sort.on('change', () => searchJs.doSearch());
+            }
 
             $('button[name="action:search"]')
             .on('click', (evt) => {
@@ -92,7 +114,8 @@ $(() => {
         },
         doSearch: (includePage) => {
             let form = document.getElementById('search-form');
-            let form_values = searchJs.getFormValues();
+            let form_values = searchJs.getFormValues(includePage);
+            const currentSearch = ++searchJs.latestSearch;
             searchJs.loader.css('display', 'block');
             searchJs.results.css('display', 'none');
             searchJs.error.css('display', 'none');
@@ -105,11 +128,18 @@ $(() => {
                 }
             }            
             window.history.pushState(null, null, '/search/?' + $.param(form_values));
+            searchJs.shownQuery = window.location.search;
             fetch('/search', { method: "POST", headers: searchJs.headers, body: form_data})
                 .then((response) => {
+                    if (currentSearch !== searchJs.latestSearch) {
+                        return;
+                    }
                     if (response.ok) {
                         return response.text()
                         .then((text) => {
+                            if (currentSearch !== searchJs.latestSearch) {
+                                return;
+                            }
                             searchJs.loader.css('display', 'none');
                             searchJs.results.css('display', 'block');
                             searchJs.results.html(text);
@@ -156,10 +186,10 @@ $(() => {
                 matcher.hide();
             }
         },
-        getFormValues: () => {
+        getFormValues: (includePage) => {
             let form_values = $('#search-form').serializeArray();
             let page = $('#search-page').val();
-            if (page && page > 1) {
+            if (includePage && page > 1) {
                 form_values.push({name: "page", value: page.toString()});
             }
             let exclude_matching = ['search'];

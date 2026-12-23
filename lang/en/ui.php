@@ -126,6 +126,16 @@ return [
         'placeholder' => 'Type to search or filter',
     ],
 
+    'sort' => [
+        'title' => 'Sort',
+        'year_new' => 'Release year (newest first)',
+        'year_old' => 'Release year (oldest first)',
+        'added_new' => 'Added (newest first)',
+        'added_old' => 'Added (oldest first)',
+        'alpha' => 'English Name (A to Z)',
+        'alpha_reverse' => 'English Name (Z to A)',
+    ],
+
     'item' => [
         'brand' => 'Brand',
         'category' => 'Category',

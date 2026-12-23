@@ -129,7 +129,7 @@ if (! function_exists('sorted')) {
     /**
      * Takes a list of items and returns them sorted in a particular order
      *
-     * @return list<string>
+     * @return array{string, 'asc'|'desc'}
      */
     function sorted(string $order, ?string $relationship = null): array
     {

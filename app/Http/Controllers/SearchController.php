@@ -21,7 +21,7 @@ class SearchController extends Controller
         $items = $this->post($request);
         $filters = $this->filters($request);
 
-        return view('search', ['filters' => $filters, 'items' => $items]);
+        return view('search', ['filters' => $filters, 'items' => $items, 'sort' => $request->sort]);
     }
 
     public function post(SearchRequest $request): View

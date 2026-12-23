@@ -45,7 +45,7 @@ class SearchRequest extends FormRequest
                 'end_year' => ($multiple ? end($years) : (int) date('Y') + 3),
             ]);
         }
-        if (empty($this->sort) || ! valid_sort($this->sort)) {
+        if (! is_string($this->sort) || ! valid_sort($this->sort)) {
             $this->merge(['sort' => 'added_new']);
         }
         if (! mb_detect_encoding($this->search, 'utf-8', true)) {
