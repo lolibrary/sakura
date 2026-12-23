@@ -17,22 +17,34 @@ $(() => {
             });
             searchJs.filters = [];
             searchJs.latestSearch = 0;
+            searchJs.shownQuery = window.location.search;
+            window.addEventListener('popstate', () => {
+                // Hash-only navigation also fires popstate
+                if (window.location.search !== searchJs.shownQuery) {
+                    window.location.replace(window.location.href);
+                }
+            });
 
             let selectSettings = {
+                maxItems: null,
                 closeAfterSelect: true, 
                 plugins: ['remove_button'], 
                 sortField:[{field:'$order'},{field:'$score'}],
                 maxOptions: null};
             document.querySelectorAll('.form-control-chosen').forEach((el)=>{
                  let tom = new TomSelect(el, selectSettings);
+                 if (el.id === 'sort') {
+                    tom.on('item_add', (added) => {
+                        tom.items.filter((item) => item !== added).forEach((item) => tom.removeItem(item, true));
+                    });
+                    tom.on('change', () => $('#linked-sort').remove());
+                 }
                  tom.on('change', (val) => {
                     searchJs.matchVisibility(tom, val);
                     searchJs.doSearch();
                 });
                 searchJs.filters.push(tom);
             });
-
-            $('#sort').on('change', () => searchJs.doSearch());
 
             $('button[name="action:search"]')
             .on('click', (evt) => {
@@ -68,7 +80,7 @@ $(() => {
                 evt.stopPropagation();
                 evt.preventDefault();
 
-                searchJs.filters.forEach((filter) => filter.clear());
+                searchJs.filters.filter((filter) => filter.input.id !== 'sort').forEach((filter) => filter.clear());
                 $('.match_type, .year_match_type').hide();
                 let slider_min = parseInt($("#year-slider").data('slider-min'), 10);
                 let slider_max = parseInt($("#year-slider").data('slider-max'), 10);
@@ -109,6 +121,7 @@ $(() => {
                 }
             }            
             window.history.pushState(null, null, '/search/?' + $.param(form_values));
+            searchJs.shownQuery = window.location.search;
             fetch('/search', { method: "POST", headers: searchJs.headers, body: form_data})
                 .then((response) => {
                     if (currentSearch !== searchJs.latestSearch) {
@@ -176,7 +189,7 @@ $(() => {
             let filter_names = form_values.map((form_obj) => form_obj.name.replace('[]', ''));
             return form_values.filter((form_obj) => {
                 let filter_name = form_obj.name.toLowerCase();
-                if (filter_name === 'search' && form_obj.value == '') {
+                if (['search', 'sort'].includes(filter_name) && form_obj.value == '') {
                     return false;
                 }
                 if (exclude_matching.includes(filter_name)) {
