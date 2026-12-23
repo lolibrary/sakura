@@ -73,6 +73,7 @@ class SortByYearTest extends TestCase
 
         $this->assertCount($itemCount, $matches[1]);
         $this->assertCount($itemCount, array_unique($matches[1]));
+        $this->assertSame(Item::where('brand_id', $brand->id)->orderBy('id')->pluck('english_name')->all(), $matches[1]);
     }
 
     #[DataProvider('yearSorts')]

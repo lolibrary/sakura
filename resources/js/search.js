@@ -16,6 +16,7 @@ $(() => {
                 searchJs.doSearch();
             });
             searchJs.filters = [];
+            searchJs.latestSearch = 0;
 
             let selectSettings = {
                 closeAfterSelect: true, 
@@ -95,6 +96,7 @@ $(() => {
         doSearch: (includePage) => {
             let form = document.getElementById('search-form');
             let form_values = searchJs.getFormValues(includePage);
+            const currentSearch = ++searchJs.latestSearch;
             searchJs.loader.css('display', 'block');
             searchJs.results.css('display', 'none');
             searchJs.error.css('display', 'none');
@@ -109,9 +111,15 @@ $(() => {
             window.history.pushState(null, null, '/search/?' + $.param(form_values));
             fetch('/search', { method: "POST", headers: searchJs.headers, body: form_data})
                 .then((response) => {
+                    if (currentSearch !== searchJs.latestSearch) {
+                        return;
+                    }
                     if (response.ok) {
                         return response.text()
                         .then((text) => {
+                            if (currentSearch !== searchJs.latestSearch) {
+                                return;
+                            }
                             searchJs.loader.css('display', 'none');
                             searchJs.results.css('display', 'block');
                             searchJs.results.html(text);
